@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" width="1200" height="280" role="img" aria-label="MC322 HeroQuest CLI — Tactical Dungeon Crawler in Java 21">
+  <defs>
+    <linearGradient id="bg-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="55%" stop-color="#EFF6FF"/>
+      <stop offset="100%" stop-color="#FEF3C7"/>
+    </linearGradient>
+    <linearGradient id="accent-light" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D97706"/>
+      <stop offset="50%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <pattern id="dungeon-grid-light" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#CBD5E1" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="280" rx="16" fill="url(#bg-light)"/>
+  <rect width="1200" height="280" rx="16" fill="url(#dungeon-grid-light)" opacity="0.45"/>
+  <rect x="1.5" y="1.5" width="1197" height="277" rx="15" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <g transform="translate(56, 56)">
+    <rect width="168" height="168" rx="16" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5" stroke-opacity="0.5"/>
+    <rect x="16" y="16" width="136" height="136" rx="8" fill="none" stroke="#D97706" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.7"/>
+    <polygon points="84,30 132,58 132,110 84,138 36,110 36,58" fill="#EFF6FF" stroke="#D97706" stroke-width="2.5"/>
+    <text x="84" y="76" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" font-weight="800" fill="#1D4ED8">@H</text>
+    <text x="84" y="106" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#B45309">2d6 · LOS</text>
+  </g>
+
+  <g transform="translate(256, 72)">
+    <text x="0" y="0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" letter-spacing="2.4" fill="#1D4ED8">UNICAMP MC322 · OBJECT-ORIENTED ARCHITECTURE · v2.0</text>
+    <text x="0" y="54" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="48" font-weight="800" fill="#0F172A">HeroQuest CLI</text>
+    <rect x="0" y="70" width="220" height="4" rx="2" fill="url(#accent-light)"/>
+    <text x="0" y="106" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#334155">Tactical 19×26 Dungeon Crawler in Pure Java 21 — Encapsulation, Inheritance, Polymorphism &amp; JUnit 5</text>
+
+    <g transform="translate(0, 128)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600">
+      <rect x="0" y="0" width="150" height="30" rx="6" fill="#FFFFFF" stroke="#2563EB" stroke-opacity="0.5"/>
+      <text x="75" y="20" text-anchor="middle" fill="#1D4ED8">4 Hero Classes</text>
+
+      <rect x="164" y="0" width="174" height="30" rx="6" fill="#FFFFFF" stroke="#D97706" stroke-opacity="0.5"/>
+      <text x="251" y="20" text-anchor="middle" fill="#B45309">5 Monster AI Types</text>
+
+      <rect x="352" y="0" width="184" height="30" rx="6" fill="#FFFFFF" stroke="#7C3AED" stroke-opacity="0.5"/>
+      <text x="444" y="20" text-anchor="middle" fill="#6D28D9">3-Quest Campaign</text>
+
+      <rect x="550" y="0" width="176" height="30" rx="6" fill="#FFFFFF" stroke="#059669" stroke-opacity="0.5"/>
+      <text x="638" y="20" text-anchor="middle" fill="#047857">Zero Runtime Deps</text>
+
+      <rect x="740" y="0" width="146" height="30" rx="6" fill="#FFFFFF" stroke="#DB2777" stroke-opacity="0.5"/>
+      <text x="813" y="20" text-anchor="middle" fill="#BE185D">57 JUnit Tests</text>
+    </g>
+  </g>
+</svg>

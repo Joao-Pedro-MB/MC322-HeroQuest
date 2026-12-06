@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify repository hygiene (no tracked .class or Eclipse metadata)
+        run: |
+          if git ls-files | grep -E '\.(class|classpath|project)$'; then
+            echo "ERROR: Tracked compiled .class or Eclipse metadata files found!"
+            exit 1
+          fi
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Compile (-Xlint:all), run JUnit 5 test suite, and build runnable JAR
+        run: mvn -B clean verify
+
+      - name: Smoke test autonomous CLI demo mode (deterministic seed 42)
+        run: |
+          java -jar target/heroquest.jar --demo --seed 42 --no-color > demo.log
+          grep -q "Quest 1/3: The Trial" demo.log
+          grep -Eq "VICTORY!|DEFEAT!" demo.log
+          tail -n 20 demo.log

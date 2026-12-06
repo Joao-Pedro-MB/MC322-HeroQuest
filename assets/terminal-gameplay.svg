@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-label="HeroQuest CLI Live Terminal Gameplay Screenshot">
+  <defs>
+    <linearGradient id="term-chrome" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Terminal Window -->
+  <rect width="960" height="560" rx="14" fill="#0B1120" stroke="#334155" stroke-width="1.5"/>
+  <path d="M 0 14 Q 0 0 14 0 L 946 0 Q 960 0 960 14 L 960 38 L 0 38 Z" fill="url(#term-chrome)"/>
+  <circle cx="24" cy="19" r="6" fill="#EF4444"/>
+  <circle cx="44" cy="19" r="6" fill="#F59E0B"/>
+  <circle cx="64" cy="19" r="6" fill="#22C55E"/>
+  <text x="480" y="24" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#94A3B8">java -jar target/heroquest.jar -- Quest 1/3: The Trial (79-col ANSI)</text>
+
+  <!-- Terminal Content -->
+  <g transform="translate(24, 62)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.2" xml:space="preserve">
+    <text x="0" y="0" fill="#FBBF24" font-weight="700">===============================================================================</text>
+    <text x="0" y="18" fill="#F8FAFC" font-weight="700"> Quest 1/3: The Trial                        Turn 4     Monsters Left: 3</text>
+    <text x="0" y="35" fill="#94A3B8"> Goal: Slay dungeon monsters (3 left), then reach Stairs [&gt;&gt;]</text>
+
+    <!-- Board Top & Explored Western Wing -->
+    <text x="0" y="56" fill="#E2E8F0">╔═════════════════════════════════════════════════════════════════════════════╗</text>
+    <text x="0" y="73" fill="#E2E8F0">║<tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">cc</tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">XX</tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan>║</text>
+    <text x="0" y="90" fill="#E2E8F0">║  <tspan fill="#64748B">┼══┼══┼══┼══┼══┼══┼══┼══┼══┼══┼══┼</tspan>     <tspan fill="#64748B">┼══┼══┼══┼══┼</tspan><tspan fill="#F59E0B">++</tspan><tspan fill="#64748B">┼══┼══┼══┼</tspan><tspan fill="#F59E0B">++</tspan><tspan fill="#64748B">┼══┼══┼</tspan>  ║</text>
+    <text x="0" y="107" fill="#E2E8F0">║<tspan fill="#64748B">  </tspan><tspan fill="#64748B">║</tspan><tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan><tspan fill="#64748B">║</tspan><tspan fill="#94A3B8">..</tspan> <tspan fill="#94A3B8">..</tspan> <tspan fill="#94A3B8">..</tspan> <tspan fill="#94A3B8">..</tspan>║<tspan fill="#475569">:: :: :: :: :: :: :: :: :: :: :: :: :: :: :: :: ::</tspan>║</text>
+    <text x="0" y="124" fill="#E2E8F0">║  <tspan fill="#64748B">┼</tspan>           <tspan fill="#64748B">┼</tspan>           ┼                                                  ║</text>
+    <text x="0" y="141" fill="#E2E8F0">║<tspan fill="#64748B">  </tspan><tspan fill="#38BDF8">:</tspan><tspan fill="#64748B">~~</tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">cc</tspan> <tspan fill="#64748B">  </tspan><tspan fill="#38BDF8">:</tspan><tspan fill="#38BDF8" font-weight="700">@H</tspan> <tspan fill="#22C55E" font-weight="700">++</tspan> <tspan fill="#F8FAFC" font-weight="700">SK</tspan> <tspan fill="#94A3B8">..</tspan>║<tspan fill="#475569">:: :: :: :: :: :: :: :: :: :: :: :: :: :: :: :: ::</tspan>║</text>
+    <text x="0" y="158" fill="#E2E8F0">║  <tspan fill="#64748B">┼</tspan>           <tspan fill="#64748B">┼</tspan>           ┼                                                  ║</text>
+    <text x="0" y="175" fill="#E2E8F0">║<tspan fill="#64748B">  </tspan><tspan fill="#64748B">║</tspan><tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan> <tspan fill="#64748B">  </tspan><tspan fill="#64748B">║</tspan><tspan fill="#94A3B8">..</tspan> <tspan fill="#94A3B8">..</tspan> <tspan fill="#94A3B8">..</tspan> <tspan fill="#94A3B8">..</tspan>║<tspan fill="#475569">:: :: :: :: :: :: :: :: :: :: :: :: :: :: :: :: ::</tspan>║</text>
+    <text x="0" y="192" fill="#E2E8F0">║  ┼══┼══┼══┼══┼══┼══┼══┼══┼                                                  ║</text>
+    <text x="0" y="209" fill="#E2E8F0">║<tspan fill="#94A3B8">..</tspan>║<tspan fill="#94A3B8">..</tspan> <tspan fill="#94A3B8">..</tspan> <tspan fill="#94A3B8">..</tspan> <tspan fill="#94A3B8">..</tspan>║<tspan fill="#475569">:: :: :: :: :: :: :: :: :: :: :: :: :: :: :: :: :: :: :: :: ::</tspan>║</text>
+    <text x="0" y="226" fill="#E2E8F0">║  ┼           ┼                                                              ║</text>
+    <text x="0" y="243" fill="#E2E8F0">║<tspan fill="#94A3B8">..</tspan><tspan fill="#F59E0B" font-weight="700">+</tspan><tspan fill="#94A3B8">..</tspan> <tspan fill="#EF4444" font-weight="700">XX</tspan> <tspan fill="#F87171" font-weight="700">OR</tspan> <tspan fill="#FBBF24" font-weight="700">$$</tspan>║<tspan fill="#475569">:: :: :: :: :: :: :: :: :: :: :: :: :: :: :: :: :: :: :: :: ::</tspan>║</text>
+    <text x="0" y="260" fill="#E2E8F0">║  ┼           ┼                                                              ║</text>
+    <text x="0" y="277" fill="#E2E8F0">║<tspan fill="#94A3B8">..</tspan>║<tspan fill="#94A3B8">..</tspan> <tspan fill="#94A3B8">..</tspan> <tspan fill="#38BDF8" font-weight="700">&gt;&gt;</tspan> <tspan fill="#94A3B8">..</tspan>║<tspan fill="#475569">:: :: :: :: :: :: :: :: :: :: :: :: :: :: :: :: :: :: :: :: ::</tspan>║</text>
+    <text x="0" y="294" fill="#E2E8F0">╚═════════════════════════════════════════════════════════════════════════════╝</text>
+
+    <!-- HUD -->
+    <text x="0" y="314" fill="#38BDF8">-------------------------------------------------------------------------------</text>
+    <text x="0" y="332" fill="#E2E8F0"> <tspan fill="#38BDF8" font-weight="700">Lyra</tspan> (Elf) @ (2,5) | HP <tspan fill="#22C55E" font-weight="700">[######--]</tspan> 5/6 | MP 4 | Gold <tspan fill="#FBBF24" font-weight="700">68g</tspan></text>
+    <text x="0" y="349" fill="#E2E8F0"> Gear: Short Sword + Dagger | Armor: Light Armor +1 DEF (5/6 dur) | Spells: 2</text>
+    <text x="0" y="366" fill="#E2E8F0"> Turn: <tspan fill="#64748B">Move:DONE</tspan> | <tspan fill="#22C55E" font-weight="700">Action:READY</tspan> | <tspan fill="#C084FC" font-weight="700">Starlight Volley:READY</tspan></text>
+    <text x="0" y="383" fill="#F87171" font-weight="700"> Visible Enemies: <tspan fill="#FCA5A5" font-weight="400">[SK] Skeleton 3/3 HP @(2,7) d=2 | [OR] Orc Warrior 4/4 HP @(6,3) d=6</tspan></text>
+    <text x="0" y="401" fill="#38BDF8">-------------------------------------------------------------------------------</text>
+
+    <!-- Dice Combat Log -->
+    <text x="0" y="419" fill="#CBD5E1"> &gt; You push open a heavy dungeon door! ALERT! You spot a Skeleton [SK] at (2,7)!</text>
+    <text x="0" y="436" fill="#CBD5E1"> &gt; Lyra attacks Skeleton (Dagger, 3d): <tspan fill="#EF4444">[SKULL]</tspan> <tspan fill="#EF4444">[SKULL]</tspan> <tspan fill="#38BDF8">[H-SHIELD]</tspan> -&gt; 1 Skull (ranged -1).</text>
+    <text x="0" y="453" fill="#CBD5E1"> &gt;   Skeleton defends (2d): <tspan fill="#EF4444">[SKULL]</tspan> <tspan fill="#94A3B8">[M-SHIELD]</tspan> -&gt; 1 blocked, 0 dmg (3/3 HP).</text>
+    <text x="0" y="470" fill="#A78BFA"> &gt; Lyra unleashes STARLIGHT VOLLEY (4d): [SKULL] [SKULL] [SKULL] [H-SHIELD] -&gt; SLAIN (+15g)!</text>
+    <text x="0" y="488" fill="#38BDF8">-------------------------------------------------------------------------------</text>
+  </g>
+</svg>
