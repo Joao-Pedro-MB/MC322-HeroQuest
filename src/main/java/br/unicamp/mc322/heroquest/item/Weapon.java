@@ -1,5 +1,10 @@
 package br.unicamp.mc322.heroquest.item;
 
+import br.unicamp.mc322.heroquest.board.DungeonBoard;
+import br.unicamp.mc322.heroquest.dice.DiceRoller;
+import br.unicamp.mc322.heroquest.entity.hero.Hero;
+import br.unicamp.mc322.heroquest.exception.GameRuleException;
+
 /**
  * Abstract weapon hierarchy encapsulating attack bonuses, handedness, range, and throw semantics.
  */
@@ -68,5 +73,18 @@ public abstract class Weapon extends Equipment {
         String range = minRange == maxRange ? "rng " + minRange : "rng " + minRange + "-" + maxRange;
         String thrown = consumableWhenThrown ? ", throwable" : "";
         return "+" + attackBonus + " ATK (" + hands + ", " + range + thrown + ")";
+    }
+
+    @Override
+    public String applyFromBackpack(Hero hero, DungeonBoard board, DiceRoller dice)
+            throws GameRuleException {
+        hero.equipWeapon(this);
+        return hero.getName() + " equipped [" + getName() + "].";
+    }
+
+    @Override
+    public String onPurchased(Hero hero) throws GameRuleException {
+        hero.equipWeapon(this);
+        return "Purchased and equipped [" + getName() + "] for " + getGoldValue() + "g!";
     }
 }

@@ -5,18 +5,23 @@ import br.unicamp.mc322.heroquest.dice.RandomDiceRoller;
 import br.unicamp.mc322.heroquest.engine.DemoAgent;
 import br.unicamp.mc322.heroquest.engine.GameEngine;
 import br.unicamp.mc322.heroquest.entity.hero.HeroArchetype;
+import br.unicamp.mc322.heroquest.ui.AnimationDirector;
 import br.unicamp.mc322.heroquest.ui.AnsiPalette;
 import br.unicamp.mc322.heroquest.ui.ConsoleRenderer;
+import br.unicamp.mc322.heroquest.ui.InteractiveTtyIO;
+import br.unicamp.mc322.heroquest.ui.LineStreamIO;
+import br.unicamp.mc322.heroquest.ui.TerminalIO;
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 /**
- * CLI entrypoint for MC322 HeroQuest (v2.0).
- * Supports interactive play, deterministic {@code --demo} runs, {@code --seed}, {@code --hero},
- * {@code --no-color}, and {@code --help}.
+ * CLI entrypoint for MC322 HeroQuest (v2.1).
+ * Automatically uses the raw-keypress alternate-screen TUI on interactive terminals, with seamless
+ * fallback to line-buffered streams for pipes, CI, and {@code --line-mode}.
  */
 public final class HeroQuestApp {
 
@@ -25,6 +30,8 @@ public final class HeroQuestApp {
     public static void main(String[] args) {
         boolean demoMode = false;
         boolean noColor = System.getenv("NO_COLOR") != null;
+        boolean lineMode = false;
+        boolean fastAnimations = false;
         Long seed = null;
         HeroArchetype demoHero = HeroArchetype.BARBARIAN;
 
@@ -36,6 +43,8 @@ public final class HeroQuestApp {
                 }
                 case "--demo" -> demoMode = true;
                 case "--no-color" -> noColor = true;
+                case "--line-mode" -> lineMode = true;
+                case "--fast" -> fastAnimations = true;
                 case "--seed" -> {
                     if (i + 1 >= args.length) {
                         System.err.println("Error: --seed requires a numeric argument.");
@@ -63,16 +72,37 @@ public final class HeroQuestApp {
         ConsoleRenderer renderer = new ConsoleRenderer(palette);
         PrintWriter out = new PrintWriter(System.out, true, StandardCharsets.UTF_8);
 
-        if (demoMode) {
-            DemoAgent agent = new DemoAgent(dice, renderer, out);
-            agent.runDemo(demoHero);
-            return;
+        String finalSummary = "";
+        try (TerminalIO io = createTerminalIO(lineMode || noColor, out)) {
+            double speed = io.isInteractiveTty() ? (fastAnimations ? 0.5 : 1.0) : 0.0;
+            AnimationDirector animations = new AnimationDirector(io, renderer, speed);
+            if (demoMode) {
+                DemoAgent agent = new DemoAgent(dice, renderer, io, animations);
+                agent.runDemo(demoHero);
+                finalSummary = agent.getLastOutcomeBanner();
+            } else {
+                GameEngine engine = new GameEngine(io, dice, renderer, animations);
+                engine.runInteractiveSession();
+                finalSummary = engine.getLastOutcomeBanner();
+            }
         }
+        if (finalSummary != null && !finalSummary.isBlank() && InteractiveTtyIO.isTtyAvailable()) {
+            out.println(finalSummary);
+            out.flush();
+        }
+    }
 
+    private static TerminalIO createTerminalIO(boolean forceLineMode, PrintWriter out) {
+        if (!forceLineMode && InteractiveTtyIO.isTtyAvailable()) {
+            try {
+                return InteractiveTtyIO.openDefault(out);
+            } catch (IOException ignored) {
+                // Gracefully fall back to line stream mode if stty fails
+            }
+        }
         BufferedReader in =
                 new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
-        GameEngine engine = new GameEngine(in, out, dice, renderer);
-        engine.runInteractiveSession();
+        return new LineStreamIO(in, out);
     }
 
     private static HeroArchetype parseArchetype(String raw) {
@@ -87,7 +117,7 @@ public final class HeroQuestApp {
     }
 
     private static void printUsage() {
-        System.out.println("MC322 HeroQuest CLI v2.0.0 -- Tactical Dungeon Crawler in Java 21");
+        System.out.println("MC322 HeroQuest CLI v2.1.0 -- Real-Time Torchlight Dungeon Crawler in Java 21");
         System.out.println();
         System.out.println("Usage:");
         System.out.println("  java -jar target/heroquest.jar [options]");
@@ -96,7 +126,9 @@ public final class HeroQuestApp {
         System.out.println("  --demo                   Run an autonomous AI Hero through Quest 1");
         System.out.println("  --seed <long>            Use a reproducible RNG seed");
         System.out.println("  --hero <class>           Hero class for --demo (barbarian|dwarf|elf|wizard)");
-        System.out.println("  --no-color               Disable ANSI terminal colors");
+        System.out.println("  --fast                   Double animation speed in interactive TUI mode");
+        System.out.println("  --line-mode              Use line-buffered input instead of raw keypress TUI");
+        System.out.println("  --no-color               Disable ANSI/TrueColor output");
         System.out.println("  -h, --help               Show this help message");
     }
 }

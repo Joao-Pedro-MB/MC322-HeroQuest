@@ -37,6 +37,11 @@ public final class SimpleHeal implements Spell {
     }
 
     @Override
+    public SpellVisualType getVisualType() {
+        return SpellVisualType.SELF_LIGHT;
+    }
+
+    @Override
     public Spell copy() {
         return new SimpleHeal();
     }

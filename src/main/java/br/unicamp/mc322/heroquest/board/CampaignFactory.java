@@ -43,7 +43,7 @@ public final class CampaignFactory {
         board.placeProp(new AncientShrine(new Position(2, 6)));
         board.placeProp(new StairsExit(new Position(8, 3)));
 
-        board.spawnMonster(new Goblin(new Position(0, 5)));
+        board.spawnMonster(new Goblin(new Position(0, 7)));
         board.spawnMonster(new Goblin(new Position(2, 2)));
         board.spawnMonster(new Skeleton(new Position(2, 7)));
         board.spawnMonster(new Skeleton(new Position(6, 2)));

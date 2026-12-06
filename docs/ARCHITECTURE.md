@@ -1,4 +1,4 @@
-# Architecture & Object-Oriented Design (`MC322-HeroQuest` v2.0)
+# Architecture & Object-Oriented Design (`MC322-HeroQuest` v2.1)
 
 This project was redesigned to showcase clean **Object-Oriented Programming (OOP)** principles taught in **UNICAMP MC322** alongside modern **Java 21** practices.
 
@@ -29,9 +29,8 @@ Rather than shallow data-only subclasses, each subclass overrides real polymorph
 - **Persistent Floor Props (`PropEntity`):** `Trap`, `TreasureChest`, `AncientShrine`, and `StairsExit` live on a dedicated board layer so walking over them never deletes them.
 
 ### Deep Modules & Test Seams
-- **`DungeonBoard` (Deep Module):** Hides the entire `19 × 26` grid topology behind a small interface: symmetric `EnumMap<Direction, EdgeType>` walls & doors, exact Amanatides-Woo grid DDA line-of-sight, 3-state fog-of-war (`UNEXPLORED` → `VISIBLE` → `EXPLORED_FOG`), and BFS pathfinding.
-- **`DiceRoller` Seam:** All stochastic rolls flow through the `DiceRoller` interface (`RandomDiceRoller` in production, `FixedDiceRoller` in JUnit 5 tests), enabling deterministic verification of combat, spells, traps, and AI.
-- **Zero I/O in Domain:** Terminal input and ANSI output are isolated in `GameEngine` and `ConsoleRenderer` over a single injected `BufferedReader` and `PrintWriter`.
+- **`DungeonBoard` (Deep Module):** Hides the entire `19 × 26` grid topology behind a small interface: symmetric `EnumMap<Direction, EdgeType>` walls & doors, exact Amanatides-Woo grid DDA line-of-sight with corridor monster occlusion, circular `TORCH_RADIUS = 6` 3-state fog-of-war (`UNEXPLORED` → `VISIBLE` → `EXPLORED_FOG`), and BFS pathfinding.
+- **`DiceRoller` & `TerminalIO` & `MonsterActionObserver` Seams:** All stochastic rolls flow through `DiceRoller` (`RandomDiceRoller` vs `FixedDiceRoller`), all terminal rendering & raw POSIX keypress input flow through `TerminalIO` (`InteractiveTtyIO` alternate-screen TUI vs `LineStreamIO` for pipes/tests), and step-by-step monster animations attach via `MonsterActionObserver` — keeping every domain class (`model`, `dice`, `item`, `spell`, `entity`, `board`) 100% free of I/O and `Thread.sleep`.
 
 ### Custom Checked Exception Hierarchy
 All rule violations descend from `GameRuleException`:
@@ -61,8 +60,8 @@ src/main/java/br/unicamp/mc322/heroquest/
 │   ├── monster/               # Monster + Goblin, Skeleton, SkeletonMage, OrcWarrior, DreadSorcerer
 │   └── prop/                  # PropEntity + TreasureChest, Trap, TrapType, AncientShrine, StairsExit
 ├── board/                     # DungeonBoard, ClassicBoardTopology, ProceduralMapGenerator, CampaignFactory
-├── engine/                    # GameEngine, ArmoryShop, DemoAgent, QuestResult
-└── ui/                        # ConsoleRenderer (79-col ANSI box-drawing), AnsiPalette
+├── engine/                    # GameEngine, SessionMenus, ArmoryShop, DemoAgent, QuestResult
+└── ui/                        # TerminalIO (InteractiveTtyIO/LineStreamIO), ConsoleRenderer, AnimationDirector, BoardOverlay, HudState, AnsiPalette
 ```
 
 The original 2020 Dia UML archive is preserved at [`docs/legacy/HeroQuestUML.dia`](./legacy/HeroQuestUML.dia).

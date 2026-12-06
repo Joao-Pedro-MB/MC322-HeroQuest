@@ -1,8 +1,10 @@
 package br.unicamp.mc322.heroquest.entity.prop;
 
+import br.unicamp.mc322.heroquest.dice.DiceRoller;
 import br.unicamp.mc322.heroquest.entity.hero.Hero;
 import br.unicamp.mc322.heroquest.exception.InvalidActionException;
 import br.unicamp.mc322.heroquest.model.Position;
+import br.unicamp.mc322.heroquest.model.RenderStyle;
 import br.unicamp.mc322.heroquest.spell.Spell;
 import java.util.Optional;
 
@@ -29,6 +31,29 @@ public final class AncientShrine extends PropEntity {
     @Override
     public String getMapToken() {
         return used ? "--" : "++";
+    }
+
+    @Override
+    public RenderStyle getRenderStyle() {
+        return used ? RenderStyle.PROP_DEPLETED : RenderStyle.SHRINE_ACTIVE;
+    }
+
+    @Override
+    public PropStepReaction onHeroStepped(Hero hero, boolean exitUnlocked) {
+        if (!used) {
+            return PropStepReaction.note(
+                    "You stand before an Ancient Shrine [++]. Press [F] to receive its blessing!");
+        }
+        return PropStepReaction.NONE;
+    }
+
+    @Override
+    public Optional<PropInteraction> interact(Hero hero, DiceRoller dice, boolean exitUnlocked)
+            throws InvalidActionException {
+        if (used) {
+            return Optional.empty();
+        }
+        return Optional.of(new PropInteraction(false, bless(hero)));
     }
 
     public String bless(Hero hero) throws InvalidActionException {

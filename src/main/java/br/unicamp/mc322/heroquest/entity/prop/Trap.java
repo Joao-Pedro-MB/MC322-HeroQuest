@@ -5,6 +5,7 @@ import br.unicamp.mc322.heroquest.entity.hero.Hero;
 import br.unicamp.mc322.heroquest.exception.InvalidActionException;
 import br.unicamp.mc322.heroquest.item.consumable.TrapToolkit;
 import br.unicamp.mc322.heroquest.model.Position;
+import br.unicamp.mc322.heroquest.model.RenderStyle;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -59,6 +60,59 @@ public final class Trap extends PropEntity {
             return "..";
         }
         return active ? "XX" : "~~";
+    }
+
+    @Override
+    public RenderStyle getRenderStyle() {
+        return active ? RenderStyle.TRAP_ACTIVE : RenderStyle.PROP_DEPLETED;
+    }
+
+    @Override
+    public PropStepReaction onHeroStepped(Hero hero, boolean exitUnlocked) {
+        if (!active) {
+            return PropStepReaction.NONE;
+        }
+        String msg = trigger(hero);
+        return PropStepReaction.trigger(type.endsMovement() || !hero.isAlive(), msg);
+    }
+
+    @Override
+    public Optional<String> onSearched() {
+        if (reveal()) {
+            return Optional.of(
+                    "Revealed hidden "
+                            + getName()
+                            + " [XX] at "
+                            + getPosition().formatCoord()
+                            + "!");
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    public Optional<String> onAutoDetected() {
+        if (reveal()) {
+            return Optional.of(
+                    "Dwarf Trap Sense: spotted a hidden "
+                            + getName()
+                            + " at "
+                            + getPosition().formatCoord()
+                            + "!");
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    public boolean isRevealedActiveHazard() {
+        return revealed && active;
+    }
+
+    @Override
+    public Optional<String> tryDisarm(Hero hero, DiceRoller dice) throws InvalidActionException {
+        if (!isRevealedActiveHazard()) {
+            return Optional.empty();
+        }
+        return Optional.of(attemptDisarm(hero, dice));
     }
 
     /**

@@ -61,7 +61,7 @@ class CombatAndDiceTest {
         Elf elf = new Elf("Sylvan");
         board.placeHero(elf, new Position(0, 0));
         OrcWarrior adjacentOrc = new OrcWarrior(new Position(0, 1));
-        OrcWarrior farOrc = new OrcWarrior(new Position(0, 3));
+        OrcWarrior farOrc = new OrcWarrior(new Position(3, 0));
         board.spawnMonster(adjacentOrc);
         board.spawnMonster(farOrc);
 

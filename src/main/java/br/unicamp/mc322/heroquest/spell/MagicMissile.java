@@ -43,6 +43,11 @@ public final class MagicMissile implements Spell {
     }
 
     @Override
+    public SpellVisualType getVisualType() {
+        return SpellVisualType.ARCANE_BOLT;
+    }
+
+    @Override
     public Spell copy() {
         return new MagicMissile();
     }

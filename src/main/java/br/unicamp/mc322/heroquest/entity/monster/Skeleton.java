@@ -5,6 +5,7 @@ import br.unicamp.mc322.heroquest.dice.DiceRoller;
 import br.unicamp.mc322.heroquest.entity.hero.Hero;
 import br.unicamp.mc322.heroquest.item.weapon.ShortSword;
 import br.unicamp.mc322.heroquest.model.Position;
+import br.unicamp.mc322.heroquest.model.RenderStyle;
 import java.util.List;
 
 /**
@@ -23,6 +24,11 @@ public final class Skeleton extends Monster {
     }
 
     @Override
+    public RenderStyle getRenderStyle() {
+        return RenderStyle.MONSTER_UNDEAD;
+    }
+
+    @Override
     protected int adjustIncomingPhysicalSkulls(int rawSkulls, int attackDistance) {
         if (attackDistance > 1 && rawSkulls > 0) {
             return rawSkulls - 1;
@@ -31,8 +37,9 @@ public final class Skeleton extends Monster {
     }
 
     @Override
-    protected List<String> performAiTurn(DungeonBoard board, Hero hero, DiceRoller dice) {
-        moveToward(board, hero.getPosition(), getMovementPoints(), 1);
-        return tryMeleeAttack(board, hero, dice);
+    protected List<String> performAiTurn(
+            DungeonBoard board, Hero hero, DiceRoller dice, MonsterActionObserver observer) {
+        moveToward(board, hero.getPosition(), getMovementPoints(), 1, observer);
+        return tryMeleeAttack(board, hero, dice, observer);
     }
 }

@@ -1,12 +1,11 @@
 package br.unicamp.mc322.heroquest.engine;
 
 import br.unicamp.mc322.heroquest.entity.hero.Hero;
+import br.unicamp.mc322.heroquest.exception.EquipmentRestrictionException;
 import br.unicamp.mc322.heroquest.exception.GameRuleException;
 import br.unicamp.mc322.heroquest.exception.InvalidActionException;
 import br.unicamp.mc322.heroquest.item.Armor;
-import br.unicamp.mc322.heroquest.item.Equipment;
 import br.unicamp.mc322.heroquest.item.Item;
-import br.unicamp.mc322.heroquest.item.Weapon;
 import br.unicamp.mc322.heroquest.item.armor.ArcaneBracers;
 import br.unicamp.mc322.heroquest.item.armor.HeavyArmor;
 import br.unicamp.mc322.heroquest.item.armor.LightArmor;
@@ -66,25 +65,14 @@ public final class ArmoryShop {
         }
         CatalogEntry selected = catalog.get(catalogIndex);
         Item item = selected.factory().get();
-        if (item instanceof Equipment equipment && !hero.canEquip(equipment)) {
-            throw new br.unicamp.mc322.heroquest.exception.EquipmentRestrictionException(
-                    hero.getArchetypeTitle() + " cannot use " + equipment.getName() + ".");
-        }
+        item.validatePurchaseBy(hero);
         if (hero.getInventory().isFull()) {
-            throw new br.unicamp.mc322.heroquest.exception.EquipmentRestrictionException(
+            throw new EquipmentRestrictionException(
                     "Backpack is full! Use or drop an item first.");
         }
         hero.spendGold(selected.price());
         hero.addItemToInventory(item);
-        if (item instanceof Weapon weapon) {
-            hero.equipWeapon(weapon);
-            return "Purchased and equipped [" + weapon.getName() + "] for " + selected.price() + "g!";
-        }
-        if (item instanceof Armor armor) {
-            hero.equipArmor(armor);
-            return "Purchased and equipped [" + armor.getName() + "] for " + selected.price() + "g!";
-        }
-        return "Purchased [" + item.getName() + "] for " + selected.price() + "g!";
+        return item.onPurchased(hero);
     }
 
     public String repairEquippedArmor(Hero hero) throws GameRuleException {

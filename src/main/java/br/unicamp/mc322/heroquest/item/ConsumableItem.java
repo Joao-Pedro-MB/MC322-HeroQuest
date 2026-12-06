@@ -44,4 +44,10 @@ public abstract class ConsumableItem implements Item {
      */
     public abstract String consume(Hero hero, DungeonBoard board, DiceRoller dice)
             throws GameRuleException;
+
+    @Override
+    public String applyFromBackpack(Hero hero, DungeonBoard board, DiceRoller dice)
+            throws GameRuleException {
+        return hero.useConsumable(this, board, dice);
+    }
 }

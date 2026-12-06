@@ -89,4 +89,26 @@ class RendererAndDemoIntegrationTest {
         assertTrue(transcript.contains("Demo " + archetype.displayName()));
         assertTrue(transcript.contains("VICTORY!") || transcript.contains("DEFEAT!"));
     }
+
+    @Test
+    void actionBarAndHelpLegendFitWithin79ColumnsForEveryHeroAndMode() {
+        ConsoleRenderer renderer = new ConsoleRenderer(new AnsiPalette(true));
+        for (HeroArchetype archetype : HeroArchetype.values()) {
+            var hero = archetype.createHero("TestHero");
+            for (boolean tty : new boolean[] {true, false}) {
+                for (String line : renderer.renderActionBar(hero, tty).split("\n")) {
+                    String stripped = AnsiPalette.stripAnsi(line);
+                    assertTrue(
+                            stripped.length() <= 79,
+                            "ActionBar exceeded 79 cols (" + stripped.length() + "): " + stripped);
+                }
+            }
+        }
+        for (String line : renderer.renderHelpAndLegend().split("\n")) {
+            String stripped = AnsiPalette.stripAnsi(line);
+            assertTrue(
+                    stripped.length() <= 79,
+                    "Help line exceeded 79 cols (" + stripped.length() + "): " + stripped);
+        }
+    }
 }

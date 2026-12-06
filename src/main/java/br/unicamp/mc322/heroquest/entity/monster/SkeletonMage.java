@@ -6,6 +6,7 @@ import br.unicamp.mc322.heroquest.entity.hero.Hero;
 import br.unicamp.mc322.heroquest.exception.GameRuleException;
 import br.unicamp.mc322.heroquest.item.weapon.WizardStaff;
 import br.unicamp.mc322.heroquest.model.Position;
+import br.unicamp.mc322.heroquest.model.RenderStyle;
 import br.unicamp.mc322.heroquest.spell.MagicMissile;
 import br.unicamp.mc322.heroquest.spell.SpellEffectResult;
 import java.util.ArrayList;
@@ -30,15 +31,21 @@ public final class SkeletonMage extends Monster {
     }
 
     @Override
-    protected List<String> performAiTurn(DungeonBoard board, Hero hero, DiceRoller dice) {
+    public RenderStyle getRenderStyle() {
+        return RenderStyle.MONSTER_CASTER;
+    }
+
+    @Override
+    protected List<String> performAiTurn(
+            DungeonBoard board, Hero hero, DiceRoller dice, MonsterActionObserver observer) {
         List<String> logs = new ArrayList<>();
         if (canCastSpells()) {
             int dist = getPosition().manhattanDistanceTo(hero.getPosition());
             if (dist == 1) {
-                retreatFrom(board, hero.getPosition(), 2);
+                retreatFrom(board, hero.getPosition(), 2, observer);
                 dist = getPosition().manhattanDistanceTo(hero.getPosition());
             } else if (dist > 5 || !board.hasLineOfSight(getPosition(), hero.getPosition())) {
-                moveToward(board, hero.getPosition(), getMovementPoints(), 3);
+                moveToward(board, hero.getPosition(), getMovementPoints(), 3, observer);
                 dist = getPosition().manhattanDistanceTo(hero.getPosition());
             }
 
@@ -46,6 +53,7 @@ public final class SkeletonMage extends Monster {
                 try {
                     SpellEffectResult res = castSpell(0, hero.getPosition(), board, dice);
                     logs.addAll(res.logLines());
+                    observer.onMonsterActed(this, hero.getPosition(), res.logLines());
                     return logs;
                 } catch (GameRuleException ignored) {
                     // Fall back to melee if spell targeting fails
@@ -54,8 +62,8 @@ public final class SkeletonMage extends Monster {
             return logs;
         }
 
-        moveToward(board, hero.getPosition(), getMovementPoints(), 1);
-        logs.addAll(tryMeleeAttack(board, hero, dice));
+        moveToward(board, hero.getPosition(), getMovementPoints(), 1, observer);
+        logs.addAll(tryMeleeAttack(board, hero, dice, observer));
         return logs;
     }
 }

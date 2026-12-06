@@ -21,6 +21,8 @@ public interface Spell {
 
     int getMaxRange();
 
+    SpellVisualType getVisualType();
+
     Spell copy();
 
     SpellEffectResult cast(Character caster, Position targetPos, DungeonBoard board, DiceRoller dice)

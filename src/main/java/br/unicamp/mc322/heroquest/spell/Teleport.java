@@ -42,6 +42,11 @@ public final class Teleport implements Spell {
     }
 
     @Override
+    public SpellVisualType getVisualType() {
+        return SpellVisualType.TELEPORT;
+    }
+
+    @Override
     public Spell copy() {
         return new Teleport();
     }

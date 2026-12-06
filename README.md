@@ -8,13 +8,13 @@
   <a href="https://github.com/Joao-Pedro-MB/MC322-HeroQuest/actions/workflows/ci.yml"><img src="https://github.com/Joao-Pedro-MB/MC322-HeroQuest/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-059669.svg" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/Java-21_LTS-EA580C.svg" alt="Java 21 LTS">
-  <img src="https://img.shields.io/badge/Tests-57_JUnit_5-2563EB.svg" alt="57 JUnit 5 Tests">
+  <img src="https://img.shields.io/badge/Tests-67_JUnit_5-2563EB.svg" alt="67 JUnit 5 Tests">
   <img src="https://img.shields.io/badge/Runtime_Deps-Zero-7C3AED.svg" alt="Zero Runtime Dependencies">
 </p>
 
 **A complete, playable HeroQuest tabletop dungeon crawler for the terminal — engineered in pure Java 21 as a textbook showcase of Object-Oriented Programming (encapsulation, inheritance, polymorphism, composition, custom exceptions, and testable deep modules).**
 
-Originally built for **MC322 (Object-Oriented Programming)** at **UNICAMP**, and rebuilt in `v2.0.0` into a full tactical CLI game with a **3-Quest Campaign**, **King's Armory Shop**, **79-column ANSI box-drawing dungeon board**, **3-state fog-of-war**, **authentic HeroQuest combat dice**, and **57 deterministic JUnit 5 tests**.
+Originally built for **MC322 (Object-Oriented Programming)** at **UNICAMP**, and rebuilt into a full real-time tactical CLI game (`v2.1.0`) with **instant single-keypress WASD/Arrow movement**, **24-bit TrueColor circular torchlight & 3-state Fog-of-War**, **on-board combat/spell animations**, a **3-Quest Campaign + King's Armory Shop**, and **67 deterministic JUnit 5 tests**.
 
 <p align="center">
   <img src="./assets/terminal-gameplay.svg" alt="HeroQuest CLI 79-column ANSI dungeon board, Hero HUD, and Combat Dice log" width="92%">
@@ -53,7 +53,8 @@ java -jar target/heroquest.jar --demo --seed 42 --hero wizard --no-color
   4. **Quest 3 — *Zargon's Sanctum*:** Breach central Room 11 on the classic `19 × 26` board to confront the **Dread Sorcerer (`DS`)** boss and his undead guards!
 - **Classic & Seeded Procedural Modes:** Play the faithful 22-room single-floor classic dungeon or generate fresh seeded layouts (`494/494` tiles guaranteed reachable via BFS).
 - **Authentic HeroQuest Combat Dice:** Every physical clash rolls 6-sided HeroQuest dice — **50% `[SKULL]`** (attack), **33.3% `[H-SHIELD]`** (Hero defense), **16.7% `[M-SHIELD]`** (Monster defense) — displaying every die face in the combat log.
-- **Real Doors, DDA Line-of-Sight & 3-State Fog-of-War:** Closed doors (`++`/`+`) block vision and keep monsters asleep until you push them open; visited rooms stay mapped in dim fog (`EXPLORED_FOG`) while active LOS illuminates threats in bright color (`VISIBLE`).
+- **Real-Time Alternate-Screen TUI & Dynamic Animations:** Zero-flicker in-place screen updates (`\033[?1049h` + `\033[H`) after **every single `W/A/S/D` or Arrow Key press** (no Enter needed!), tumbling `2d6` dice rolls, on-board melee slashes, *Whirlwind Cleave* arcs, streaking ranged projectiles, *Fireball* 5-tile cross explosions, *Search* radar pulses, live `<>` *Teleport* targeting cursor, and step-by-step animated Monster turns (with clean `--line-mode`, `--fast`, and `--no-color` flags).
+- **Circular Torchlight, Monster Occlusion & 3-State Fog-of-War:** Active circular torch radius (`r = 6`) casts a flickering warm TrueColor aura around `@H`, monsters in corridors block line-of-sight behind them, closed doors (`++`/`+`) keep rooms dark and foes asleep until opened, visited chambers fade into cool slate memory (`··`, hiding monsters out of sight), and unexplored dungeon remains shrouded in seamless dark mist (`░░`).
 
 ### Playable Hero Classes (Polymorphic Passives & Active Skills)
 
@@ -232,22 +233,22 @@ Rebuilding the original MC322 prototype surfaced real design flaws and gameplay 
 
 | Key | Action | Notes |
 | :---: | :--- | :--- |
-| `M` / `1` | **Move** (`2d6` + class bonus) | Type `W/A/S/D` or chained paths like `ddss`; `P` stops early; stepping into closed doors opens them! |
-| `A` / `2` | **Attack** | Selects enemies in weapon range & LOS and rolls HeroQuest Combat Dice |
-| `C` / `3` | **Cast Spell** | Opens your prepared Spellbook (Wizard, Elf, or inscribed *Arcane Scrolls*) |
-| `S` / `4` | **Search** | Reveals hidden traps (`XX`) and neutralizes chest needle traps in your room / radius 3 |
-| `D` / `5` | **Disarm Trap** | Disarms an adjacent revealed trap (`100%` with *Trap Toolkit*, `83%` for Dwarf, `50%` base) |
-| `U` / `7` | **Class Ability** | Triggers your hero's signature once-per-quest skill |
-| `I` / `6` | **Inventory** *(Free)* | Equip weapons/armor or drink potions/brews/scrolls |
-| `F` / `8` | **Interact** *(Free)* | Open adjacent Chest (`$$`), pray at Shrine (`++`), or ascend unlocked Exit Stairs (`>>`) |
-| `E` / `9` | **End Turn** | Passes the turn to Zargon's alerted monsters |
-| `H` / `Q` | **Help / Quit** | Displays full tile legend or exits cleanly |
+| `W/A/S/D` or `↑↓←→` | **Move** (instant step!) | Auto-rolls `2d6 + bonus` on 1st step; updates torchlight & Fog-of-War after every move; walk into `++`/`+` doors to open! |
+| `1` / `X` | **Attack** *(Action)* | Selects enemies in weapon range & LOS; animates slash/projectile & HeroQuest Combat Dice |
+| `2` / `C` | **Cast Spell** *(Action)* | Opens Spellbook modal (`Fireball`, `MagicMissile`, `Tempest`, `SimpleHeal`, live-cursor `Teleport`) |
+| `3` / `Z` | **Search** *(Action)* | Emits golden radar pulse revealing hidden traps (`XX`) & disarming chest needle traps |
+| `4` / `T` | **Disarm Trap** *(Action)* | Disarms an adjacent revealed trap (`100%` with *Trap Toolkit*, `83%` for Dwarf, `50%` base) |
+| `5` / `U` | **Class Skill** *(Action)* | Triggers your hero's signature once-per-quest active skill with custom board animation |
+| `6` / `I` | **Inventory** *(Free)* | In-place backpack modal (`1..9`, `A..C` for slots 10–12) to equip gear or drink potions |
+| `7` / `F` | **Interact** *(Free)* | Open adjacent Chest (`$$`), pray at Shrine (`++`), or ascend unlocked Exit Stairs (`>>`) |
+| `Space` / `E` | **End Turn** | Passes turn to Zargon — watch visible monsters stalk and strike step-by-step |
+| `H` / `Q` | **Help / Quit** | Opens in-place legend overlay or exits cleanly (restoring terminal state) |
 
 ---
 
 ## Verification & Testing
 
-Run the full Maven compile (`-Xlint:all`), 57 JUnit 5 tests, and executable JAR build:
+Run the full Maven compile (`-Xlint:all`), 67 JUnit 5 tests, and executable JAR build:
 ```bash
 mvn -B clean verify
 ```

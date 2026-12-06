@@ -1,6 +1,8 @@
 package br.unicamp.mc322.heroquest.item;
 
+import br.unicamp.mc322.heroquest.entity.hero.Hero;
 import br.unicamp.mc322.heroquest.entity.hero.HeroArchetype;
+import br.unicamp.mc322.heroquest.exception.EquipmentRestrictionException;
 import java.util.Objects;
 
 /**
@@ -45,5 +47,13 @@ public abstract class Equipment implements Item {
     public boolean isUsableBy(HeroArchetype archetype) {
         Objects.requireNonNull(archetype, "archetype must not be null");
         return !(wizardRestricted && archetype == HeroArchetype.WIZARD);
+    }
+
+    @Override
+    public void validatePurchaseBy(Hero hero) throws EquipmentRestrictionException {
+        if (!hero.canEquip(this)) {
+            throw new EquipmentRestrictionException(
+                    hero.getArchetypeTitle() + " cannot use " + getName() + ".");
+        }
     }
 }

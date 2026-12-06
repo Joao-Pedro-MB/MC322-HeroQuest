@@ -3,7 +3,7 @@ package br.unicamp.mc322.heroquest.ui;
 import java.util.regex.Pattern;
 
 /**
- * ANSI terminal color palette with clean opt-out via {@code --no-color} or {@code NO_COLOR}.
+ * ANSI and 24-bit TrueColor terminal palette with clean opt-out via {@code --no-color} or {@code NO_COLOR}.
  */
 public final class AnsiPalette {
 
@@ -24,6 +24,42 @@ public final class AnsiPalette {
             return text;
         }
         return code + text + "\u001B[0m";
+    }
+
+    /**
+     * Styles {@code text} using 24-bit TrueColor foreground RGB.
+     */
+    public String rgb(int r, int g, int b, String text) {
+        if (!enabled) {
+            return text;
+        }
+        return "\u001B[38;2;" + clamp(r) + ";" + clamp(g) + ";" + clamp(b) + "m" + text + "\u001B[0m";
+    }
+
+    /**
+     * Styles {@code text} using 24-bit TrueColor foreground + background RGB and optional bold weight.
+     */
+    public String rgbCell(
+            int fgR, int fgG, int fgB, int bgR, int bgG, int bgB, boolean bold, String text) {
+        if (!enabled) {
+            return text;
+        }
+        String prefix = bold ? "\u001B[1;38;2;" : "\u001B[38;2;";
+        return prefix
+                + clamp(fgR)
+                + ";"
+                + clamp(fgG)
+                + ";"
+                + clamp(fgB)
+                + ";48;2;"
+                + clamp(bgR)
+                + ";"
+                + clamp(bgG)
+                + ";"
+                + clamp(bgB)
+                + "m"
+                + text
+                + "\u001B[0m";
     }
 
     public String boldCyan(String text) {
@@ -76,5 +112,9 @@ public final class AnsiPalette {
 
     public static String stripAnsi(String input) {
         return ANSI_REGEX.matcher(input).replaceAll("");
+    }
+
+    private static int clamp(int channel) {
+        return Math.max(0, Math.min(255, channel));
     }
 }

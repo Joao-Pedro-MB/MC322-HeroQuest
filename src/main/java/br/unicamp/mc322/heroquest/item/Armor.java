@@ -1,5 +1,10 @@
 package br.unicamp.mc322.heroquest.item;
 
+import br.unicamp.mc322.heroquest.board.DungeonBoard;
+import br.unicamp.mc322.heroquest.dice.DiceRoller;
+import br.unicamp.mc322.heroquest.entity.hero.Hero;
+import br.unicamp.mc322.heroquest.exception.GameRuleException;
+
 /**
  * Abstract armor hierarchy with properly encapsulated integer durability and defense bonuses.
  */
@@ -66,5 +71,18 @@ public abstract class Armor extends Equipment {
     public String formatStats() {
         String status = isBroken() ? "BROKEN" : currentDurability + "/" + maxDurability + " dur";
         return "+" + getDefenseBonus() + " DEF (" + status + ")";
+    }
+
+    @Override
+    public String applyFromBackpack(Hero hero, DungeonBoard board, DiceRoller dice)
+            throws GameRuleException {
+        hero.equipArmor(this);
+        return hero.getName() + " put on [" + getName() + "].";
+    }
+
+    @Override
+    public String onPurchased(Hero hero) throws GameRuleException {
+        hero.equipArmor(this);
+        return "Purchased and equipped [" + getName() + "] for " + getGoldValue() + "g!";
     }
 }

@@ -46,6 +46,11 @@ public final class Fireball implements Spell {
     }
 
     @Override
+    public SpellVisualType getVisualType() {
+        return SpellVisualType.FIREBALL;
+    }
+
+    @Override
     public Spell copy() {
         return new Fireball();
     }

@@ -6,6 +6,7 @@ import br.unicamp.mc322.heroquest.entity.hero.Hero;
 import br.unicamp.mc322.heroquest.exception.GameRuleException;
 import br.unicamp.mc322.heroquest.item.weapon.Broadsword;
 import br.unicamp.mc322.heroquest.model.Position;
+import br.unicamp.mc322.heroquest.model.RenderStyle;
 import br.unicamp.mc322.heroquest.spell.Fireball;
 import br.unicamp.mc322.heroquest.spell.MagicMissile;
 import br.unicamp.mc322.heroquest.spell.SpellEffectResult;
@@ -35,12 +36,18 @@ public final class DreadSorcerer extends Monster {
         return "DS";
     }
 
+    @Override
+    public RenderStyle getRenderStyle() {
+        return RenderStyle.MONSTER_BOSS;
+    }
+
     public boolean hasSummonedMinion() {
         return summonedMinion;
     }
 
     @Override
-    protected List<String> performAiTurn(DungeonBoard board, Hero hero, DiceRoller dice) {
+    protected List<String> performAiTurn(
+            DungeonBoard board, Hero hero, DiceRoller dice, MonsterActionObserver observer) {
         List<String> logs = new ArrayList<>();
 
         if (!summonedMinion) {
@@ -50,10 +57,12 @@ public final class DreadSorcerer extends Monster {
                 guard.setAlerted(true);
                 board.spawnMonster(guard);
                 summonedMinion = true;
-                logs.add(
+                String summonLine =
                         "Dread Sorcerer chants a dark rite and SUMMONS a Skeleton at "
                                 + spawnTile.get().formatCoord()
-                                + "!");
+                                + "!";
+                logs.add(summonLine);
+                observer.onMonsterActed(this, spawnTile.get(), List.of(summonLine));
             }
         }
 
@@ -65,14 +74,15 @@ public final class DreadSorcerer extends Monster {
             try {
                 SpellEffectResult res = castSpell(0, hero.getPosition(), board, dice);
                 logs.addAll(res.logLines());
+                observer.onMonsterActed(this, hero.getPosition(), res.logLines());
                 return logs;
             } catch (GameRuleException ignored) {
                 // Fall back to advance & melee
             }
         }
 
-        moveToward(board, hero.getPosition(), getMovementPoints(), 1);
-        logs.addAll(tryMeleeAttack(board, hero, dice));
+        moveToward(board, hero.getPosition(), getMovementPoints(), 1, observer);
+        logs.addAll(tryMeleeAttack(board, hero, dice, observer));
         return logs;
     }
 }

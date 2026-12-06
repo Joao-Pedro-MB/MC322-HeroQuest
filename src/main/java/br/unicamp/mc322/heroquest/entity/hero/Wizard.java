@@ -4,6 +4,7 @@ import br.unicamp.mc322.heroquest.board.DungeonBoard;
 import br.unicamp.mc322.heroquest.dice.DiceRoller;
 import br.unicamp.mc322.heroquest.exception.GameRuleException;
 import br.unicamp.mc322.heroquest.exception.InvalidActionException;
+import br.unicamp.mc322.heroquest.item.consumable.HealingPotion;
 import br.unicamp.mc322.heroquest.item.weapon.Dagger;
 import br.unicamp.mc322.heroquest.item.weapon.WizardStaff;
 import br.unicamp.mc322.heroquest.spell.Fireball;
@@ -24,6 +25,7 @@ public final class Wizard extends Hero {
         equipStartingWeaponSilently(new WizardStaff());
         addStartingItemSilently(new Dagger());
         addStartingItemSilently(new Dagger());
+        addStartingItemSilently(new HealingPotion());
         registerStartingSpell(new Fireball());
         registerStartingSpell(new MagicMissile());
         registerStartingSpell(new MagicMissile());

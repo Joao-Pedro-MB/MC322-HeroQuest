@@ -4,11 +4,8 @@ import br.unicamp.mc322.heroquest.dice.DiceRoller;
 import br.unicamp.mc322.heroquest.entity.Character;
 import br.unicamp.mc322.heroquest.entity.hero.Hero;
 import br.unicamp.mc322.heroquest.entity.monster.Monster;
-import br.unicamp.mc322.heroquest.entity.prop.AncientShrine;
 import br.unicamp.mc322.heroquest.entity.prop.PropEntity;
-import br.unicamp.mc322.heroquest.entity.prop.StairsExit;
-import br.unicamp.mc322.heroquest.entity.prop.Trap;
-import br.unicamp.mc322.heroquest.entity.prop.TreasureChest;
+import br.unicamp.mc322.heroquest.entity.prop.PropStepReaction;
 import br.unicamp.mc322.heroquest.exception.IllegalMoveException;
 import br.unicamp.mc322.heroquest.model.Direction;
 import br.unicamp.mc322.heroquest.model.EdgeType;
@@ -40,6 +37,8 @@ public final class DungeonBoard {
 
     public static final int CLASSIC_ROWS = 19;
     public static final int CLASSIC_COLS = 26;
+    public static final int TORCH_RADIUS = 6;
+    private static final int TORCH_RADIUS_SQ = TORCH_RADIUS * TORCH_RADIUS;
 
     private final int rows;
     private final int cols;
@@ -251,6 +250,20 @@ public final class DungeonBoard {
         return result;
     }
 
+    /**
+     * Returns all floor props on {@code origin} or orthogonally accessible across open edges.
+     */
+    public List<PropEntity> getNearbyProps(Position origin) {
+        List<PropEntity> result = new ArrayList<>(5);
+        getPropAt(origin).ifPresent(result::add);
+        for (Direction dir : Direction.values()) {
+            if (!getEdge(origin, dir).blocksMovement(false)) {
+                getPropAt(origin.translate(dir)).ifPresent(result::add);
+            }
+        }
+        return result;
+    }
+
     public List<Position> getLegalStepPositions(Position from, boolean canOpenDoors) {
         List<Position> nexts = new ArrayList<>(4);
         for (Direction dir : Direction.values()) {
@@ -323,36 +336,18 @@ public final class DungeonBoard {
 
         boolean halted = false;
         PropEntity floorProp = props[dest.row()][dest.col()];
-        if (floorProp instanceof Trap trap && trap.isActive()) {
-            events.add(trap.trigger(hero));
-            if (trap.getType().endsMovement() || !hero.isAlive()) {
-                halted = true;
-            }
-        } else if (floorProp instanceof TreasureChest chest && !chest.isOpened()) {
-            events.add("You stand beside an unopened Treasure Chest [$$]. Press [F] to open it!");
-        } else if (floorProp instanceof AncientShrine shrine && !shrine.isUsed()) {
-            events.add("You stand before an Ancient Shrine [++]. Press [F] to receive its blessing!");
-        } else if (floorProp instanceof StairsExit) {
-            if (isExitUnlocked()) {
-                events.add("You reached the unlocked Exit Stairs [>>]! Press [F] to complete the quest!");
-            } else {
-                events.add("Exit Stairs [>>] are sealed until the quest objective is complete.");
-            }
+        if (floorProp != null) {
+            PropStepReaction reaction = floorProp.onHeroStepped(hero, isExitUnlocked());
+            reaction.message().ifPresent(events::add);
+            halted = reaction.haltsMovement();
         }
 
         if (hero.isAlive() && hero.autoDetectsAdjacentTraps()) {
             for (Direction d : Direction.values()) {
                 if (!getEdge(dest, d).blocksVision()) {
                     Position adj = dest.translate(d);
-                    if (isInBounds(adj) && props[adj.row()][adj.col()] instanceof Trap adjTrap) {
-                        if (adjTrap.reveal()) {
-                            events.add(
-                                    "Dwarf Trap Sense: spotted a hidden "
-                                            + adjTrap.getName()
-                                            + " at "
-                                            + adj.formatCoord()
-                                            + "!");
-                        }
+                    if (isInBounds(adj) && props[adj.row()][adj.col()] != null) {
+                        props[adj.row()][adj.col()].onAutoDetected().ifPresent(events::add);
                     }
                 }
             }
@@ -372,7 +367,7 @@ public final class DungeonBoard {
         if (from.manhattanDistanceTo(nextPos) != 1) {
             return false;
         }
-        Direction dir = directionBetween(from, nextPos);
+        Direction dir = Direction.between(from, nextPos).orElse(null);
         if (dir == null || getEdge(from, dir).blocksMovement(false)) {
             return false;
         }
@@ -446,15 +441,8 @@ public final class DungeonBoard {
                     continue;
                 }
                 PropEntity prop = props[r][c];
-                if (prop instanceof Trap trap && trap.reveal()) {
-                    discoveries.add(
-                            "Revealed hidden " + trap.getName() + " [XX] at " + p.formatCoord() + "!");
-                } else if (prop instanceof TreasureChest chest && !chest.isOpened()) {
-                    chest.markInspectedSafe();
-                    discoveries.add(
-                            "Inspected Treasure Chest [$$] at "
-                                    + p.formatCoord()
-                                    + " — trap mechanism neutralized.");
+                if (prop != null) {
+                    prop.onSearched().ifPresent(discoveries::add);
                 }
             }
         }
@@ -536,12 +524,66 @@ public final class DungeonBoard {
                 curC += stepC;
                 tMaxC += tDeltaC;
             }
+            if ((curR != r1 || curC != c1) && roomIds[curR][curC] == 0) {
+                Character blocker = characters[curR][curC];
+                if (blocker != null && blocker.isAlive() && blocker != hero) {
+                    return false;
+                }
+            }
         }
         return true;
     }
 
+    public double euclideanDistanceToHero(Position pos) {
+        if (hero == null || pos == null) {
+            return Double.POSITIVE_INFINITY;
+        }
+        double dr = pos.row() - hero.getPosition().row();
+        double dc = pos.col() - hero.getPosition().col();
+        return Math.hypot(dr, dc);
+    }
+
     /**
-     * Recomputes 3-state fog-of-war visibility from the Hero's current position and wakes newly seen monsters.
+     * Returns the ordered tile sequence from {@code from} (exclusive) to {@code to} (inclusive)
+     * along a Bresenham ray for projectile and spell animations.
+     */
+    public List<Position> traceRayPositions(Position from, Position to) {
+        List<Position> path = new ArrayList<>();
+        if (from == null || to == null || from.equals(to)) {
+            return path;
+        }
+        int r0 = from.row();
+        int c0 = from.col();
+        int r1 = to.row();
+        int c1 = to.col();
+        int dr = Math.abs(r1 - r0);
+        int dc = Math.abs(c1 - c0);
+        int sr = r0 < r1 ? 1 : -1;
+        int sc = c0 < c1 ? 1 : -1;
+        int err = dc - dr;
+        int curR = r0;
+        int curC = c0;
+        while (curR != r1 || curC != c1) {
+            int e2 = 2 * err;
+            if (e2 > -dr) {
+                err -= dr;
+                curC += sc;
+            }
+            if (e2 < dc) {
+                err += dc;
+                curR += sr;
+            }
+            Position next = new Position(curR, curC);
+            if (isInBounds(next)) {
+                path.add(next);
+            }
+        }
+        return path;
+    }
+
+    /**
+     * Recomputes 3-state fog-of-war visibility constrained by circular {@link #TORCH_RADIUS}
+     * (plus room interiors when entered or viewed through an open door) and wakes newly spotted monsters.
      */
     public List<String> updateVisibility() {
         if (hero == null) {
@@ -564,11 +606,16 @@ public final class DungeonBoard {
 
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
+                int dr = r - heroPos.row();
+                int dc = c - heroPos.col();
+                if (dr * dr + dc * dc > TORCH_RADIUS_SQ) {
+                    continue;
+                }
                 Position p = new Position(r, c);
                 if (hasLineOfSight(heroPos, p)) {
                     visibility[r][c] = Visibility.VISIBLE;
-                    if (roomIds[r][c] > 0 && heroPos.manhattanDistanceTo(p) <= 6) {
-                        // Looking through an open door illuminates the room interior
+                    if (roomIds[r][c] > 0 && heroPos.manhattanDistanceTo(p) <= 3) {
+                        // Looking closely through an open doorway illuminates that chamber
                         roomsToReveal.add(roomIds[r][c]);
                     }
                 }
@@ -670,16 +717,13 @@ public final class DungeonBoard {
     }
 
     public boolean isExitUnlocked() {
-        return switch (objective) {
-            case CLEAR_ALL_MONSTERS, CLEAR_AND_ESCAPE -> getAliveMonsters().isEmpty();
-            case SLAY_BOSS_AND_ESCAPE -> monsters.stream().noneMatch(m -> m.isBoss() && m.isAlive());
-        };
+        return objective.isExitUnlocked(this);
     }
 
     public Optional<Position> findExitStairsPosition() {
         for (int r = 0; r < rows; r++) {
             for (int c = 0; c < cols; c++) {
-                if (props[r][c] instanceof StairsExit) {
+                if (props[r][c] != null && props[r][c].isExitStairs()) {
                     return Optional.of(new Position(r, c));
                 }
             }
@@ -688,33 +732,7 @@ public final class DungeonBoard {
     }
 
     public String describeObjectiveProgress() {
-        return switch (objective) {
-            case CLEAR_ALL_MONSTERS ->
-                    "Defeat all monsters (" + getAliveMonsters().size() + " remaining)";
-            case CLEAR_AND_ESCAPE -> {
-                int remaining = getAliveMonsters().size();
-                yield remaining > 0
-                        ? "Slay dungeon monsters (" + remaining + " left), then reach Stairs [>>]"
-                        : "Stairs [>>] UNLOCKED! Step on [>>] and press [F] to finish!";
-            }
-            case SLAY_BOSS_AND_ESCAPE -> {
-                boolean bossAlive = monsters.stream().anyMatch(m -> m.isBoss() && m.isAlive());
-                yield bossAlive
-                        ? "Slay the Dread Sorcerer [DS] in Zargon's Sanctum, then escape via [>>]"
-                        : "Dread Sorcerer SLAIN! Reach Stairs [>>] and press [F] to claim victory!";
-            }
-        };
-    }
-
-    private Direction directionBetween(Position from, Position to) {
-        int dr = to.row() - from.row();
-        int dc = to.col() - from.col();
-        for (Direction d : Direction.values()) {
-            if (d.deltaRow() == dr && d.deltaCol() == dc) {
-                return d;
-            }
-        }
-        return null;
+        return objective.describeProgress(this);
     }
 
     private void validateBounds(Position pos) {

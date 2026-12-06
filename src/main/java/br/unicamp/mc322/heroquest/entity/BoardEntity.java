@@ -1,6 +1,7 @@
 package br.unicamp.mc322.heroquest.entity;
 
 import br.unicamp.mc322.heroquest.model.Position;
+import br.unicamp.mc322.heroquest.model.RenderStyle;
 import java.util.Objects;
 
 /**
@@ -29,6 +30,8 @@ public abstract class BoardEntity {
      * Strictly 2 single-width ASCII characters rendered inside the 79-column CLI board grid.
      */
     public abstract String getMapToken();
+
+    public abstract RenderStyle getRenderStyle();
 
     public abstract boolean blocksMovement();
 

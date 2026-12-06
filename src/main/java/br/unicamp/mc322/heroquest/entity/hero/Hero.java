@@ -14,6 +14,7 @@ import br.unicamp.mc322.heroquest.item.Inventory;
 import br.unicamp.mc322.heroquest.item.Item;
 import br.unicamp.mc322.heroquest.item.Weapon;
 import br.unicamp.mc322.heroquest.model.Position;
+import br.unicamp.mc322.heroquest.model.RenderStyle;
 import br.unicamp.mc322.heroquest.model.Team;
 import java.util.List;
 import java.util.Objects;
@@ -51,6 +52,11 @@ public abstract class Hero extends Character {
     @Override
     public String getMapToken() {
         return "@H";
+    }
+
+    @Override
+    public RenderStyle getRenderStyle() {
+        return RenderStyle.HERO;
     }
 
     public HeroArchetype getArchetype() {

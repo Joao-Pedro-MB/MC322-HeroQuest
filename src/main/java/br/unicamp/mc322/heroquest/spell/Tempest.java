@@ -43,6 +43,11 @@ public final class Tempest implements Spell {
     }
 
     @Override
+    public SpellVisualType getVisualType() {
+        return SpellVisualType.FROST_BOLT;
+    }
+
+    @Override
     public Spell copy() {
         return new Tempest();
     }

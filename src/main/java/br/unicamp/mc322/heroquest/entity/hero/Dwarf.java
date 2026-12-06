@@ -6,6 +6,7 @@ import br.unicamp.mc322.heroquest.exception.GameRuleException;
 import br.unicamp.mc322.heroquest.exception.InvalidActionException;
 import br.unicamp.mc322.heroquest.item.Armor;
 import br.unicamp.mc322.heroquest.item.armor.LightArmor;
+import br.unicamp.mc322.heroquest.item.consumable.HealingPotion;
 import br.unicamp.mc322.heroquest.item.consumable.TrapToolkit;
 import br.unicamp.mc322.heroquest.item.weapon.ShortSword;
 import java.util.ArrayList;
@@ -21,6 +22,7 @@ public final class Dwarf extends Hero {
         equipStartingWeaponSilently(new ShortSword());
         equipStartingArmorSilently(new LightArmor());
         addStartingItemSilently(new TrapToolkit());
+        addStartingItemSilently(new HealingPotion());
     }
 
     @Override

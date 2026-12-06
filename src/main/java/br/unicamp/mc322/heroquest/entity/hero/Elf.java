@@ -7,6 +7,7 @@ import br.unicamp.mc322.heroquest.entity.monster.Monster;
 import br.unicamp.mc322.heroquest.exception.GameRuleException;
 import br.unicamp.mc322.heroquest.exception.InvalidActionException;
 import br.unicamp.mc322.heroquest.exception.OutOfRangeException;
+import br.unicamp.mc322.heroquest.item.consumable.HealingPotion;
 import br.unicamp.mc322.heroquest.item.weapon.Dagger;
 import br.unicamp.mc322.heroquest.item.weapon.ShortSword;
 import br.unicamp.mc322.heroquest.spell.SimpleHeal;
@@ -24,6 +25,7 @@ public final class Elf extends Hero {
         super(name, HeroArchetype.ELF, 2, 2, 6, 4);
         equipStartingWeaponSilently(new ShortSword());
         equipStartingWeaponSilently(new Dagger());
+        addStartingItemSilently(new HealingPotion());
         registerStartingSpell(new SimpleHeal());
         registerStartingSpell(new Tempest());
     }

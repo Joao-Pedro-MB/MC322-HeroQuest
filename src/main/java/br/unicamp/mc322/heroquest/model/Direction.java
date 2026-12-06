@@ -55,4 +55,21 @@ public enum Direction {
             default -> Optional.empty();
         };
     }
+
+    /**
+     * Returns the cardinal direction from {@code from} to an orthogonally adjacent {@code to} tile.
+     */
+    public static Optional<Direction> between(Position from, Position to) {
+        if (from == null || to == null) {
+            return Optional.empty();
+        }
+        int dr = to.row() - from.row();
+        int dc = to.col() - from.col();
+        for (Direction d : values()) {
+            if (d.deltaRow == dr && d.deltaCol == dc) {
+                return Optional.of(d);
+            }
+        }
+        return Optional.empty();
+    }
 }

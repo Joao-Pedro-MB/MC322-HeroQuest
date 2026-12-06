@@ -14,6 +14,8 @@ import br.unicamp.mc322.heroquest.item.weapon.Crossbow;
 import br.unicamp.mc322.heroquest.item.weapon.Dagger;
 import br.unicamp.mc322.heroquest.item.weapon.ShortSword;
 import br.unicamp.mc322.heroquest.model.Position;
+import br.unicamp.mc322.heroquest.model.RenderStyle;
+import java.util.Optional;
 
 /**
  * Single-open dungeon treasure chest drawing rewards from the HeroQuest Treasure Deck.
@@ -43,6 +45,41 @@ public final class TreasureChest extends PropEntity {
     @Override
     public String getMapToken() {
         return opened ? "cc" : "$$";
+    }
+
+    @Override
+    public RenderStyle getRenderStyle() {
+        return opened ? RenderStyle.PROP_DEPLETED : RenderStyle.CHEST_CLOSED;
+    }
+
+    @Override
+    public PropStepReaction onHeroStepped(Hero hero, boolean exitUnlocked) {
+        if (!opened) {
+            return PropStepReaction.note(
+                    "You stand beside an unopened Treasure Chest [$$]. Press [F] to open it!");
+        }
+        return PropStepReaction.NONE;
+    }
+
+    @Override
+    public Optional<String> onSearched() {
+        if (!opened) {
+            markInspectedSafe();
+            return Optional.of(
+                    "Inspected Treasure Chest [$$] at "
+                            + getPosition().formatCoord()
+                            + " — trap mechanism neutralized.");
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    public Optional<PropInteraction> interact(Hero hero, DiceRoller dice, boolean exitUnlocked)
+            throws InvalidActionException {
+        if (opened) {
+            return Optional.empty();
+        }
+        return Optional.of(new PropInteraction(false, open(hero, dice)));
     }
 
     public String open(Hero hero, DiceRoller dice) throws InvalidActionException {
