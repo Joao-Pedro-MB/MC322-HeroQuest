@@ -215,20 +215,6 @@ classDiagram
 
 ---
 
-## From 2020 Coursework to 2026 Clean OOP: 7 Bugs & Anti-Patterns Fixed
-
-Rebuilding the original MC322 prototype surfaced real design flaws and gameplay bugs now permanently eliminated and regression-tested:
-
-1. **Broken Encapsulation:** Replaced `public int posX, posY; public String symbol` on `Prop` and raw package-private arrays (`Prop[][] map`, `String[][] wallmap`) with strictly `private` fields, immutable Java `record`s (`Position`, `CombatRoll`, `CombatResult`), and symmetric `EnumMap<Direction, EdgeType>` accessors.
-2. **Ignored Armor & Copy-Paste Durability Bug:** Legacy `Armadura.getDurabilidade()` returned `String this.nome` instead of an `int`, and `Heroi.defende()` never added armor defense dice or degraded durability. Armor now adds defense dice, absorbs hits, degrades durability, breaks cleanly at `0`, and can be repaired at the Armory or by a Dwarf's *Stone Skin*.
-3. **Dual-Wielding & 11× Weapon-Destruction Loop Bug:** Legacy `Heroi.ataca()` used `else if` (ignoring off-hand bonuses) and invoked `checaConsumivel()` on every iteration of `for (int i = -5; i < 6; i++)`, destroying equipped daggers even when swinging at thin air. Dual-wielding now aggregates both hands at melee range, and thrown daggers are retained in melee (`dist == 1`) and consumed **once** when thrown (`dist 2..4`).
-4. **`ClassCastException` & `NullPointerException` as Control Flow:** Eliminated all blind `(Monstro)`, `(Heroi)`, `(Armadilha)`, and `(Baus)` casts inside `try { ... } catch (Exception e) {}` in favor of clean `Team` enums, typed `PropEntity` floor layers, and checked `GameRuleException` subclasses.
-5. **Broken Spellcasters & `==` String Comparisons:** Fixed `Heroi.move` locking `Elfo` out of `CuraSimples` via `classe.compareTo("Feiticeiro") == 0`, replaced the empty `if (nome.compareTo("esqueletoMago") == 0) {}` block with real `SkeletonMage` ranged casting + kiting AI, and removed `==` reference equality checks on wall strings.
-6. **Coordinate Transposition, Prop Deletion & Unbounded Teleport:** Standardized `(row, col)` ordering via `Position`, separated floor props from character occupancy so walking over chests/traps/stairs never erases them, and replaced `new Random(20).nextInt()` unbounded teleportation with bounds/LOS/exploration-validated `Teleport`.
-7. **Invisible Doors, Amnesiac Fog & Coupled `Scanner(System.in)`:** Doors now render distinctly (`++`/`+`), block LOS when closed, and wake rooms when opened; visited corridors stay remembered in `EXPLORED_FOG`; and all terminal I/O lives cleanly in `GameEngine` / `ConsoleRenderer` instead of instantiating `new Scanner(System.in)` inside domain entities.
-
----
-
 ## Controls & Board Legend
 
 | Key | Action | Notes |
